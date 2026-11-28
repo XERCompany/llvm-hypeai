@@ -1,8 +1,8 @@
 /* hypeai_channel.h - HypeAI OS proprietary channel ABI (int 0xF0).
  *
- * HypeAI OS has no syscalls by design: userland programs (.hxer, ring3)
- * interact with the kernel exclusively through the service gate, a
- * trap gate at vector 0xF0 with a proprietary channel numbering ABI:
+ * HypeAI OS has no syscalls and no C standard library by design: this
+ * header includes nothing - all types come from predefined compiler
+ * macros, matching the HypeAICode++ philosophy.
  *
  *   eax = operation, edx/ecx = arguments, rax = result
  *
@@ -18,8 +18,10 @@
 #ifndef HYPEAI_CHANNEL_H
 #define HYPEAI_CHANNEL_H
 
-#include <stddef.h>
-#include <stdint.h>
+typedef __UINT64_TYPE__ hype_u64;
+typedef __UINT32_TYPE__ hype_u32;
+typedef __UINT8_TYPE__ hype_u8;
+typedef __SIZE_TYPE__ hype_size;
 
 typedef enum {
   HYPE_CHANNEL_CLOSE = 1,
@@ -32,9 +34,9 @@ typedef enum {
   HYPE_CHANNEL_FREE = 8,
 } hype_channel_op;
 
-static inline uint64_t hype_channel(uint64_t op, uint64_t arg1,
-                                    uint64_t arg2) {
-  uint64_t result;
+static inline hype_u64 hype_channel(hype_u64 op, hype_u64 arg1,
+                                    hype_u64 arg2) {
+  hype_u64 result;
   __asm__ volatile("int $0xF0"
                    : "=a"(result)
                    : "a"(op), "d"(arg1), "c"(arg2)
@@ -48,31 +50,31 @@ static inline void hype_exit(void) {
 }
 
 static inline void hype_putc(char c) {
-  hype_channel(HYPE_CHANNEL_PUTC, (uint64_t)c, 0);
+  hype_channel(HYPE_CHANNEL_PUTC, (hype_u64)c, 0);
 }
 
 static inline int hype_getc(void) {
   return (int)hype_channel(HYPE_CHANNEL_GETC, 0, 0);
 }
 
-static inline uint64_t hype_uptime_ns(void) {
+static inline hype_u64 hype_uptime_ns(void) {
   return hype_channel(HYPE_CHANNEL_UPTIME, 0, 0);
 }
 
-static inline uint8_t hype_random_byte(void) {
-  return (uint8_t)hype_channel(HYPE_CHANNEL_RANDOM, 0, 0);
+static inline hype_u8 hype_random_byte(void) {
+  return (hype_u8)hype_channel(HYPE_CHANNEL_RANDOM, 0, 0);
 }
 
-static inline long hype_write(const void *buf, size_t len) {
-  return (long)hype_channel(HYPE_CHANNEL_WRITE, (uint64_t)buf, len);
+static inline long hype_write(const void *buf, hype_size len) {
+  return (long)hype_channel(HYPE_CHANNEL_WRITE, (hype_u64)buf, len);
 }
 
-static inline void *hype_alloc_pages(uint32_t pages) {
+static inline void *hype_alloc_pages(hype_u32 pages) {
   return (void *)hype_channel(HYPE_CHANNEL_ALLOC, 0, pages);
 }
 
-static inline long hype_free_pages(void *va, uint32_t pages) {
-  return (long)hype_channel(HYPE_CHANNEL_FREE, (uint64_t)va, pages);
+static inline long hype_free_pages(void *va, hype_u32 pages) {
+  return (long)hype_channel(HYPE_CHANNEL_FREE, (hype_u64)va, pages);
 }
 
 #endif /* HYPEAI_CHANNEL_H */
