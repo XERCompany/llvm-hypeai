@@ -14,7 +14,7 @@ itself needs:
 - `src/builtins.c` — `memcpy`/`memmove`/`memset`/`memcmp`. These are
   NOT libc: clang/llvm emit calls to them implicitly for aggregate
   copies and initialization even in fully freestanding code with zero
-  includes. They are the mandatory compiler runtime surface.
+  includes. They are the mandatory compiler runtime surface. Neither file includes anything - not even stddef.h/stdint.h: all types come from predefined compiler macros.
 - `include/hypeai_channel.h` — the channel ABI primitives (ops 1-8:
   close/putc/getc/uptime/random/write/alloc/free). hcpp builds its
   userland surface on top of these primitives; nothing here is std.
