@@ -1,0 +1,67 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  linux-x64:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build ccache python3
+      - name: Configure
+        run: |
+          cmake -S llvm -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DLLVM_ENABLE_PROJECTS="clang" \
+            -DLLVM_TARGETS_TO_BUILD="X86" \
+            -DLLVM_ENABLE_ASSERTIONS=OFF \
+            -DLLVM_INCLUDE_TESTS=OFF \
+            -DLLVM_INCLUDE_BENCHMARKS=OFF \
+            -DLLVM_INCLUDE_EXAMPLES=OFF \
+            -DLLVM_INCLUDE_DOCS=OFF \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+      - name: Build clang
+        run: cmake --build build --target clang --parallel $(nproc)
+      - name: Verify HypeAI target
+        run: |
+          echo 'int main() { return 0; }' > /tmp/probe.cc
+          ./build/bin/clang++ --target=x86_64-unknown-hypeai -ffreestanding -c /tmp/probe.cc -o /tmp/probe.o
+          ./build/bin/clang++ --target=x86_64-unknown-hypeai -ffreestanding -dM -E -x c++ /dev/null | grep -E "__hypeai__|XER_HYPEAICORE_TARGET"
+          echo "HypeAI target verified: triple compiles, predefines present"
+
+  windows-x64:
+    runs-on: windows-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        shell: bash
+        run: |
+          cmake -S llvm -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DLLVM_ENABLE_PROJECTS="clang" \
+            -DLLVM_TARGETS_TO_BUILD="X86" \
+            -DLLVM_ENABLE_ASSERTIONS=OFF \
+            -DLLVM_INCLUDE_TESTS=OFF \
+            -DLLVM_INCLUDE_BENCHMARKS=OFF \
+            -DLLVM_INCLUDE_EXAMPLES=OFF \
+            -DLLVM_INCLUDE_DOCS=OFF
+      - name: Build clang
+        shell: bash
+        run: cmake --build build --target clang --parallel $NUMBER_OF_PROCESSORS
+      - name: Verify HypeAI target
+        shell: bash
+        run: |
+          echo 'int main() { return 0; }' > /tmp/probe.cc
+          ./build/bin/clang++.exe --target=x86_64-unknown-hypeai -ffreestanding -c /tmp/probe.cc -o /tmp/probe.o
+          ./build/bin/clang++.exe --target=x86_64-unknown-hypeai -ffreestanding -dM -E -x c++ /dev/null | grep -E "__hypeai__|XER_HYPEAICORE_TARGET"
+          echo "HypeAI target verified: triple compiles, predefines present"
