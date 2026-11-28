@@ -70,7 +70,9 @@ jobs:
             -DLLVM_INCLUDE_TESTS=OFF \
             -DLLVM_INCLUDE_BENCHMARKS=OFF \
             -DLLVM_INCLUDE_EXAMPLES=OFF \
-            -DLLVM_INCLUDE_DOCS=OFF
+            -DLLVM_INCLUDE_DOCS=OFF \
+            -DLLVM_ENABLE_ZSTD=OFF \
+            -DLLVM_ENABLE_ZLIB=OFF
       - name: Build clang
         shell: bash
         run: cmake --build build --target clang --parallel $NUMBER_OF_PROCESSORS
