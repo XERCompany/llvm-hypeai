@@ -31,7 +31,7 @@ jobs:
             -DCMAKE_C_COMPILER_LAUNCHER=ccache \
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
       - name: Build clang
-        run: cmake --build build --target clang --parallel $(nproc)
+        run: cmake --build build --target clang install --parallel $(nproc)
       - name: Verify HypeAI target
         run: |
           echo 'int main() { return 0; }' > /tmp/probe.cc
@@ -77,7 +77,7 @@ jobs:
             -DCMAKE_SHARED_LINKER_FLAGS="-static -static-libgcc -static-libstdc++"
       - name: Build clang
         shell: bash
-        run: cmake --build build --target clang --parallel $NUMBER_OF_PROCESSORS
+        run: cmake --build build --target clang install --parallel $NUMBER_OF_PROCESSORS
       - name: Verify HypeAI target
         shell: bash
         run: |
