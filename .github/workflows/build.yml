@@ -72,7 +72,9 @@ jobs:
             -DLLVM_INCLUDE_EXAMPLES=OFF \
             -DLLVM_INCLUDE_DOCS=OFF \
             -DLLVM_ENABLE_ZSTD=OFF \
-            -DLLVM_ENABLE_ZLIB=OFF
+            -DLLVM_ENABLE_ZLIB=OFF \
+            -DCMAKE_EXE_LINKER_FLAGS="-static -static-libgcc -static-libstdc++" \
+            -DCMAKE_SHARED_LINKER_FLAGS="-static -static-libgcc -static-libstdc++"
       - name: Build clang
         shell: bash
         run: cmake --build build --target clang --parallel $NUMBER_OF_PROCESSORS
