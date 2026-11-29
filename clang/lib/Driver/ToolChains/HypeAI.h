@@ -43,11 +43,11 @@ public:
   }
 
   RuntimeLibType GetDefaultRuntimeLibType() const override {
-    return RuntimeLibType::CompilerRT;
+    return ToolChain::RLT_CompilerRT;
   }
 
   UnwindLibType GetUnwindLibType(const llvm::opt::ArgList &Args) const override {
-    return UnwindLibType::None;
+    return ToolChain::UNW_None;
   }
 
   void

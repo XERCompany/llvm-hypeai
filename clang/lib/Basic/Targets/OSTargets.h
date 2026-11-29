@@ -373,8 +373,6 @@ public:
   }
 };
 
-// Linux target
-template <typename Target>
 // HypeAI OS target — proprietary kernel with no POSIX/syscall interface:
 // userland runs freestanding over the service-gate channel ABI (int 0xF0).
 // Compilers predefine __hypeai__ so XER_HYPEAICORE platform code in XER
@@ -394,6 +392,8 @@ public:
       : OSTargetInfo<Target>(Triple, Opts) {}
 };
 
+// Linux target
+template <typename Target>
 class LLVM_LIBRARY_VISIBILITY LinuxTargetInfo : public OSTargetInfo<Target> {
 protected:
   void getOSDefines(const LangOptions &Opts, const llvm::Triple &Triple,
